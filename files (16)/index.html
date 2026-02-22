@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Empirical Atlas — Data Intelligence for Canadian Leaders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:       #0d0d0d;
+    --paper:     #f5f0e8;
+    --gold:      #c8a84b;
+    --gold-dim:  #a08030;
+    --rule:      rgba(200,168,75,0.25);
+    --muted:     #6b6456;
+    --error:     #c0392b;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── Background texture ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 15% 20%, rgba(200,168,75,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 85% 80%, rgba(200,168,75,0.05) 0%, transparent 60%),
+      repeating-linear-gradient(0deg, transparent, transparent 79px, rgba(200,168,75,0.04) 80px),
+      repeating-linear-gradient(90deg, transparent, transparent 79px, rgba(200,168,75,0.03) 80px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Layout ── */
+  .page {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* ── Left panel — brand ── */
+  .brand-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 4rem 3.5rem;
+    border-right: 1px solid var(--rule);
+    position: relative;
+  }
+
+  .brand-panel::after {
+    content: '';
+    position: absolute;
+    top: 0; right: -1px; bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, transparent 0%, var(--gold) 30%, var(--gold) 70%, transparent 100%);
+    opacity: 0.4;
+  }
+
+  .wordmark {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .wordmark-top {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.8;
+  }
+
+  .wordmark-main {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 3.5vw, 3.2rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: var(--paper);
+  }
+
+  .wordmark-main span {
+    color: var(--gold);
+  }
+
+  .wordmark-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.5rem;
+  }
+
+  /* ── Coverage map (decorative) ── */
+  .coverage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 3rem 0;
+  }
+
+  .coverage-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.6;
+    margin-bottom: 1.5rem;
+  }
+
+  .province-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.4rem;
+  }
+
+  .prov {
+    aspect-ratio: 1;
+    border: 1px solid rgba(200,168,75,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.55rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .prov.live {
+    border-color: rgba(200,168,75,0.5);
+    color: var(--gold);
+    background: rgba(200,168,75,0.06);
+  }
+
+  .prov.live::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(200,168,75,0.15) 0%, transparent 70%);
+  }
+
+  .prov:hover {
+    border-color: rgba(200,168,75,0.4);
+    color: var(--paper);
+  }
+
+  /* ── Stats strip ── */
+  .stats-strip {
+    display: flex;
+    gap: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .stat { display: flex; flex-direction: column; gap: 0.2rem; }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ── Right panel — gate ── */
+  .gate-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4rem 3.5rem;
+    position: relative;
+  }
+
+  .gate-inner {
+    max-width: 380px;
+    width: 100%;
+  }
+
+  .gate-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.7;
+    margin-bottom: 1.25rem;
+  }
+
+  .gate-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 2.5vw, 2.1rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--paper);
+    margin-bottom: 0.75rem;
+  }
+
+  .gate-sub {
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+  }
+
+  /* ── Form ── */
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .form-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .form-input {
+    background: rgba(245,240,232,0.04);
+    border: 1px solid rgba(200,168,75,0.2);
+    color: var(--paper);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    padding: 0.8rem 1rem;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    width: 100%;
+    border-radius: 2px;
+  }
+
+  .form-input::placeholder { color: rgba(245,240,232,0.2); }
+
+  .form-input:focus {
+    border-color: rgba(200,168,75,0.6);
+    background: rgba(245,240,232,0.06);
+  }
+
+  .form-input.error { border-color: var(--error); }
+
+  .error-msg {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--error);
+    margin-top: 0.25rem;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .error-msg.visible { opacity: 1; }
+
+  .submit-btn {
+    width: 100%;
+    padding: 0.9rem 1rem;
+    background: var(--gold);
+    border: none;
+    color: var(--ink);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    border-radius: 2px;
+    margin-top: 0.5rem;
+  }
+
+  .submit-btn:hover { background: #d4b55a; }
+  .submit-btn:active { transform: scale(0.99); }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* ── Footer note ── */
+  .gate-footer {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .gate-footer p {
+    font-size: 0.72rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .gate-footer a {
+    color: var(--gold);
+    opacity: 0.7;
+    text-decoration: none;
+  }
+
+  .gate-footer a:hover { opacity: 1; }
+
+  /* ── Decorative corner marks ── */
+  .corner {
+    position: absolute;
+    width: 20px; height: 20px;
+    border-color: rgba(200,168,75,0.3);
+    border-style: solid;
+  }
+
+  .corner-tl { top: 1.5rem; left: 1.5rem; border-width: 1px 0 0 1px; }
+  .corner-tr { top: 1.5rem; right: 1.5rem; border-width: 1px 1px 0 0; }
+  .corner-bl { bottom: 1.5rem; left: 1.5rem; border-width: 0 0 1px 1px; }
+  .corner-br { bottom: 1.5rem; right: 1.5rem; border-width: 0 1px 1px 0; }
+
+  /* ── Animations ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .brand-panel > * { animation: fadeUp 0.6s ease both; }
+  .brand-panel > *:nth-child(1) { animation-delay: 0.05s; }
+  .brand-panel > *:nth-child(2) { animation-delay: 0.15s; }
+  .brand-panel > *:nth-child(3) { animation-delay: 0.25s; }
+
+  .gate-inner > * { animation: fadeUp 0.6s ease both; }
+  .gate-inner > *:nth-child(1) { animation-delay: 0.1s; }
+  .gate-inner > *:nth-child(2) { animation-delay: 0.2s; }
+  .gate-inner > *:nth-child(3) { animation-delay: 0.3s; }
+  .gate-inner > *:nth-child(4) { animation-delay: 0.4s; }
+  .gate-inner > *:nth-child(5) { animation-delay: 0.5s; }
+
+  /* ── Shake animation for bad code ── */
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%      { transform: translateX(-6px); }
+    40%      { transform: translateX(6px); }
+    60%      { transform: translateX(-4px); }
+    80%      { transform: translateX(4px); }
+  }
+  .shake { animation: shake 0.4s ease; }
+
+  /* ── Responsive ── */
+  @media (max-width: 780px) {
+    .page { grid-template-columns: 1fr; }
+    .brand-panel {
+      border-right: none;
+      border-bottom: 1px solid var(--rule);
+      padding: 2.5rem 2rem;
+    }
+    .brand-panel::after { display: none; }
+    .gate-panel { padding: 2.5rem 2rem; }
+    .gate-inner { max-width: 100%; }
+    .coverage { padding: 1.5rem 0; }
+    .stats-strip { gap: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ══ LEFT: Brand panel ══ -->
+  <div class="brand-panel">
+    <div class="corner corner-tl"></div>
+    <div class="corner corner-bl"></div>
+
+    <div class="wordmark">
+      <div class="wordmark-top">empiricalatlas.com</div>
+      <div class="wordmark-main">Empirical<br><span>Atlas</span></div>
+      <div class="wordmark-sub">Data Intelligence — Canada</div>
+    </div>
+
+    <div class="coverage">
+      <div class="coverage-label">Coverage — 12 Jurisdictions</div>
+      <div class="province-grid">
+        <div class="prov live" title="British Columbia — Live">BC</div>
+        <div class="prov live" title="Canada National — Live">CA</div>
+        <div class="prov" title="Alberta — Coming Soon">AB</div>
+        <div class="prov" title="Ontario — Coming Soon">ON</div>
+        <div class="prov" title="Quebec — Coming Soon">QC</div>
+        <div class="prov" title="Saskatchewan — Coming Soon">SK</div>
+        <div class="prov" title="Manitoba — Coming Soon">MB</div>
+        <div class="prov" title="Nova Scotia — Coming Soon">NS</div>
+        <div class="prov" title="New Brunswick — Coming Soon">NB</div>
+        <div class="prov" title="Newfoundland — Coming Soon">NL</div>
+        <div class="prov" title="Prince Edward Island — Coming Soon">PE</div>
+        <div class="prov" title="Yukon — Coming Soon">YT</div>
+      </div>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat">
+        <div class="stat-num">93+</div>
+        <div class="stat-label">Charts</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">16</div>
+        <div class="stat-label">Domains</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">145</div>
+        <div class="stat-label">Years</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ RIGHT: Gate panel ══ -->
+  <div class="gate-panel">
+    <div class="corner corner-tr"></div>
+    <div class="corner corner-br"></div>
+
+    <div class="gate-inner">
+      <div class="gate-eyebrow">Member Access</div>
+
+      <h1 class="gate-heading">Data intelligence for Canadian executives and policy leaders</h1>
+
+      <p class="gate-sub">Empirical Atlas delivers comprehensive, chart-driven briefings on every Canadian province and territory — economy, housing, health, justice, demographics, and more. Sourced from Statistics Canada, OECD, and federal datasets. Verified. Non-partisan.</p>
+
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input class="form-input" type="email" id="email" placeholder="you@organization.com" autocomplete="email">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="code">Access Code</label>
+        <input class="form-input" type="password" id="code" placeholder="Enter your access code" autocomplete="off">
+        <div class="error-msg" id="error-msg">Invalid access code. Please check with your administrator.</div>
+      </div>
+
+      <button class="submit-btn" id="submit-btn" onclick="handleAccess()">
+        Enter Atlas →
+      </button>
+
+      <div class="gate-footer">
+        <p>Access is provided to members of select Canadian executive networks. To request access, contact <a href="mailto:access@empiricalatlas.com">access@empiricalatlas.com</a></p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// SHA-256 hash of access code (code itself never stored in source)
+const VALID_HASH = 'a538788d4b15bd9711e9e7656f99f582047f99d2f3dae39ec7cead13c1eadf61';
+
+async function sha256(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+// If already authenticated, go straight to hub
+if (sessionStorage.getItem('ea_auth') === 'true') {
+  window.location.href = 'hub.html';
+}
+
+// Allow Enter key to submit
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleAccess();
+});
+
+async function handleAccess() {
+  const email = document.getElementById('email').value.trim();
+  const code  = document.getElementById('code').value.trim();
+  const btn   = document.getElementById('submit-btn');
+  const err   = document.getElementById('error-msg');
+  const codeInput = document.getElementById('code');
+
+  // Basic validation
+  if (!email || !email.includes('@')) {
+    document.getElementById('email').classList.add('error');
+    document.getElementById('email').focus();
+    return;
+  }
+  document.getElementById('email').classList.remove('error');
+
+  if (!code) {
+    codeInput.focus();
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Verifying…';
+
+  const hash = await sha256(code);
+
+  if (hash === VALID_HASH) {
+    sessionStorage.setItem('ea_auth', 'true');
+    sessionStorage.setItem('ea_email', email);
+    btn.textContent = 'Access granted →';
+    setTimeout(() => { window.location.href = 'hub.html'; }, 400);
+  } else {
+    err.classList.add('visible');
+    codeInput.classList.add('error', 'shake');
+    setTimeout(() => codeInput.classList.remove('shake'), 500);
+    btn.disabled = false;
+    btn.textContent = 'Enter Atlas →';
+    codeInput.value = '';
+    codeInput.focus();
+  }
+}
+</script>
+</body>
+</html>

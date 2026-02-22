@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Empirical Atlas — Member Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:      #0d0d0d;
+    --paper:    #f5f0e8;
+    --gold:     #c8a84b;
+    --gold-dim: #a08030;
+    --rule:     rgba(200,168,75,0.2);
+    --muted:    #6b6456;
+    --card-bg:  rgba(245,240,232,0.03);
+    --card-hover: rgba(245,240,232,0.06);
+  }
+
+  html, body {
+    min-height: 100%;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 0%, rgba(200,168,75,0.07) 0%, transparent 60%),
+      repeating-linear-gradient(0deg, transparent, transparent 79px, rgba(200,168,75,0.03) 80px),
+      repeating-linear-gradient(90deg, transparent, transparent 79px, rgba(200,168,75,0.02) 80px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Header ── */
+  header {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 3rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .nav-wordmark {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    text-decoration: none;
+  }
+
+  .nav-top {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.5rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.7;
+  }
+
+  .nav-main {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: var(--paper);
+    letter-spacing: -0.01em;
+  }
+
+  .nav-main span { color: var(--gold); }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .nav-email {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .sign-out {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: none;
+    border: 1px solid rgba(200,168,75,0.2);
+    padding: 0.4rem 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 2px;
+  }
+
+  .sign-out:hover {
+    color: var(--gold);
+    border-color: rgba(200,168,75,0.5);
+  }
+
+  /* ── Main content ── */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 3.5rem 3rem 5rem;
+  }
+
+  /* ── Section header ── */
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .section-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.7;
+    margin-bottom: 0.4rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--paper);
+  }
+
+  .section-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* ── Live atlases ── */
+  .live-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 4rem;
+  }
+
+  .atlas-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(200,168,75,0.25);
+    padding: 2rem;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+    border-radius: 3px;
+  }
+
+  .atlas-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .atlas-card:hover {
+    background: var(--card-hover);
+    border-color: rgba(200,168,75,0.5);
+    transform: translateY(-2px);
+  }
+
+  .atlas-card:hover::before { opacity: 1; }
+
+  .card-flag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .card-flag::before {
+    content: '';
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 8px var(--gold);
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--paper);
+    line-height: 1.15;
+  }
+
+  .card-desc {
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: var(--muted);
+    flex: 1;
+  }
+
+  .card-meta {
+    display: flex;
+    gap: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .card-stat { display: flex; flex-direction: column; gap: 0.15rem; }
+
+  .card-stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .card-stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.5rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .card-arrow {
+    margin-left: auto;
+    align-self: flex-end;
+    font-size: 1.2rem;
+    color: var(--gold);
+    opacity: 0.5;
+    transition: all 0.2s;
+  }
+
+  .atlas-card:hover .card-arrow {
+    opacity: 1;
+    transform: translateX(4px);
+  }
+
+  /* ── Coming soon grid ── */
+  .coming-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .coming-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  .coming-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .coming-card {
+    background: rgba(245,240,232,0.02);
+    border: 1px solid rgba(200,168,75,0.1);
+    padding: 1.25rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    border-radius: 3px;
+    transition: border-color 0.2s;
+  }
+
+  .coming-card:hover {
+    border-color: rgba(200,168,75,0.2);
+  }
+
+  .coming-abbr {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: rgba(245,240,232,0.2);
+  }
+
+  .coming-name {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .coming-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.5rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(200,168,75,0.4);
+    margin-top: 0.25rem;
+  }
+
+  /* ── Footer ── */
+  footer {
+    position: relative;
+    z-index: 1;
+    padding: 1.5rem 3rem;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-copy {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .footer-sources {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    color: rgba(107,100,86,0.6);
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .atlas-card  { animation: fadeUp 0.5s ease both; }
+  .atlas-card:nth-child(1) { animation-delay: 0.05s; }
+  .atlas-card:nth-child(2) { animation-delay: 0.15s; }
+
+  .coming-card { animation: fadeUp 0.4s ease both; }
+  .coming-card:nth-child(1)  { animation-delay: 0.1s; }
+  .coming-card:nth-child(2)  { animation-delay: 0.15s; }
+  .coming-card:nth-child(3)  { animation-delay: 0.2s; }
+  .coming-card:nth-child(4)  { animation-delay: 0.25s; }
+  .coming-card:nth-child(5)  { animation-delay: 0.3s; }
+  .coming-card:nth-child(6)  { animation-delay: 0.35s; }
+  .coming-card:nth-child(7)  { animation-delay: 0.4s; }
+  .coming-card:nth-child(8)  { animation-delay: 0.45s; }
+  .coming-card:nth-child(9)  { animation-delay: 0.5s; }
+  .coming-card:nth-child(10) { animation-delay: 0.55s; }
+
+  /* ── Responsive ── */
+  @media (max-width: 640px) {
+    header { padding: 1.25rem 1.5rem; }
+    main   { padding: 2rem 1.5rem 4rem; }
+    footer { padding: 1.25rem 1.5rem; flex-direction: column; gap: 0.5rem; }
+    .live-grid { grid-template-columns: 1fr; }
+    .nav-email { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="nav-wordmark" href="index.html">
+    <div class="nav-top">empiricalatlas.com</div>
+    <div class="nav-main">Empirical <span>Atlas</span></div>
+  </a>
+  <div class="nav-right">
+    <div class="nav-email" id="nav-email"></div>
+    <button class="sign-out" onclick="signOut()">Sign Out</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ── Live atlases ── -->
+  <div class="section-header">
+    <div>
+      <div class="section-eyebrow">Available Now</div>
+      <h1 class="section-title">Your Atlas Library</h1>
+    </div>
+    <div class="section-meta">2 of 12 jurisdictions live</div>
+  </div>
+
+  <div class="live-grid">
+
+    <a class="atlas-card" href="canada/index.html">
+      <div class="card-flag">Canada — National</div>
+      <div class="card-title">Canada:<br>An Empirical Atlas</div>
+      <div class="card-desc">A comprehensive empirical briefing on Canada — economy, fiscal policy, housing, health, justice, demographics, energy, trade, and more. 93 interactive charts across 16 domains, 1867 to 2024.</div>
+      <div class="card-meta">
+        <div class="card-stat">
+          <div class="card-stat-num">93</div>
+          <div class="card-stat-label">Charts</div>
+        </div>
+        <div class="card-stat">
+          <div class="card-stat-num">16</div>
+          <div class="card-stat-label">Domains</div>
+        </div>
+        <div class="card-stat">
+          <div class="card-stat-num">157</div>
+          <div class="card-stat-label">Years</div>
+        </div>
+        <div class="card-arrow">→</div>
+      </div>
+    </a>
+
+    <a class="atlas-card" href="bc/index.html">
+      <div class="card-flag">British Columbia</div>
+      <div class="card-title">BC:<br>An Empirical Atlas</div>
+      <div class="card-desc">A deep-dive empirical briefing on British Columbia — economy, housing, demographics, health, justice, environment, and provincial governance. The most comprehensive BC data dashboard available.</div>
+      <div class="card-meta">
+        <div class="card-stat">
+          <div class="card-stat-num">80+</div>
+          <div class="card-stat-label">Charts</div>
+        </div>
+        <div class="card-stat">
+          <div class="card-stat-num">14</div>
+          <div class="card-stat-label">Domains</div>
+        </div>
+        <div class="card-stat">
+          <div class="card-stat-num">50+</div>
+          <div class="card-stat-label">Years</div>
+        </div>
+        <div class="card-arrow">→</div>
+      </div>
+    </a>
+
+  </div>
+
+  <!-- ── Coming soon ── -->
+  <div class="coming-label">In Development</div>
+
+  <div class="coming-grid">
+    <div class="coming-card">
+      <div class="coming-abbr">AB</div>
+      <div class="coming-name">Alberta</div>
+      <div class="coming-badge">Q2 2026</div>
+    </div>
+    <div class="coming-card">
+      <div class="coming-abbr">ON</div>
+      <div class="coming-name">Ontario</div>
+      <div class="coming-badge">Q2 2026</div>
+    </div>
+    <div class="coming-card">
+      <div class="coming-abbr">QC</div>
+      <div class="coming-name">Québec</div>
+      <div class="coming-badge">Q3 2026</div>
+    </div>
+    <div class="coming-card">
+      <div class="coming-abbr">SK</div>
+      <div class="coming-name">Saskatchewan</div>
+      <div class="coming-badge">Q3 2026</div>
+    </div>
+    <div class="coming-card">
+      <div class="coming-abbr">MB</div>
+      <div class="coming-name">Manitoba</div>
+      <div class="coming-badge">Q3 2026</div>
+    </div>
+    <div class="coming-card">
+      <div class="coming-abbr">NS</div>
+      <div class="coming-name">Nova Scotia</div>
+      <div class="coming-badge">Q4 2026</div>
+    </div>
+    <div class="coming-card">
+      <div class="coming-abbr">NB</div>
+      <div class="coming-name">New Brunswick</div>
+      <div class="coming-badge">Q4 2026</div>
+    </div>
+    <div class="coming-card">
+      <div class="coming-abbr">NL</div>
+      <div class="coming-name">Newfoundland</div>
+      <div class="coming-badge">Q4 2026</div>
+    </div>
+    <div class="coming-card">
+      <div class="coming-abbr">PE</div>
+      <div class="coming-name">Prince Edward Island</div>
+      <div class="coming-badge">2027</div>
+    </div>
+    <div class="coming-card">
+      <div class="coming-abbr">YT</div>
+      <div class="coming-name">Yukon</div>
+      <div class="coming-badge">2027</div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-copy">© 2026 Empirical Atlas — Member Access Only</div>
+  <div class="footer-sources">Sources: Statistics Canada · OECD · Finance Canada · CIHI · IRCC · Public Accounts</div>
+</footer>
+
+<script>
+// Auth guard — redirect to gate if not authenticated
+if (sessionStorage.getItem('ea_auth') !== 'true') {
+  window.location.href = 'index.html';
+}
+
+// Show email if available
+const email = sessionStorage.getItem('ea_email');
+if (email) {
+  document.getElementById('nav-email').textContent = email;
+}
+
+function signOut() {
+  sessionStorage.removeItem('ea_auth');
+  sessionStorage.removeItem('ea_email');
+  window.location.href = 'index.html';
+}
+</script>
+</body>
+</html>
